@@ -1,0 +1,139 @@
+name: Build Sonic Pocket Redux for Android
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonic-pocket-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and verify Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7
+
+      - name: Check source archive
+        shell: bash
+        run: |
+          test -s SonicPocketRedux-Android-Fixed-Source.zip || {
+            echo "::error::Upload SonicPocketRedux-Android-Fixed-Source.zip to the repository root."
+            exit 1
+          }
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK, NDK and CMake
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Android sdkmanager was not found."
+            exit 1
+          fi
+          export PATH="$(dirname "$SDKMANAGER"):$SDK_ROOT/platform-tools:$PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;35.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.31.6"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Unpack source
+        shell: bash
+        run: |
+          mkdir -p work
+          unzip -q SonicPocketRedux-Android-Fixed-Source.zip -d work
+          SOURCE_DIR="$(find work -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$SOURCE_DIR" || {
+            echo "::error::Could not find source folder."
+            exit 1
+          }
+          echo "SOURCE_DIR=$GITHUB_WORKSPACE/$SOURCE_DIR" >> "$GITHUB_ENV"
+
+      - name: Verify SDL Android entry point is fixed
+        shell: bash
+        run: |
+          CPP_FILE="$SOURCE_DIR/src/apps/sonic_pocket.cpp"
+          grep -Fq '#include <SDL3/SDL_main.h>' "$CPP_FILE" || {
+            echo "::error::SDL_main.h is missing; refusing to build an APK with no SDL Android entry point."
+            exit 1
+          }
+          grep -Fq 'int main(int argc, char **argv)' "$CPP_FILE" || {
+            echo "::error::Expected native main function was not found."
+            exit 1
+          }
+          echo "SDL Android entry-point source check passed."
+
+      - name: Fetch SDL 3.4.8
+        shell: bash
+        run: |
+          cd "$SOURCE_DIR"
+          git clone --depth 1 --branch release-3.4.8 \
+            https://github.com/libsdl-org/SDL.git android/SDL
+
+      - name: Build Android APK
+        shell: bash
+        run: |
+          cd "$SOURCE_DIR"
+          gradle -p android --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK and exported SDL_main symbol
+        shell: bash
+        run: |
+          APK="$SOURCE_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK" || {
+            echo "::error::APK was not created."
+            exit 1
+          }
+
+          unzip -Z1 "$APK" | grep -q '^lib/arm64-v8a/libmain.so$' || {
+            echo "::error::APK is missing the arm64-v8a native library."
+            exit 1
+          }
+
+          mkdir -p verify-apk
+          unzip -oq "$APK" 'lib/arm64-v8a/libmain.so' -d verify-apk
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          LLVM_NM="$(find "$SDK_ROOT/ndk/28.2.13676358" -type f -name llvm-nm -print -quit)"
+          test -n "$LLVM_NM" || {
+            echo "::error::NDK llvm-nm was not found."
+            exit 1
+          }
+          "$LLVM_NM" -D --defined-only verify-apk/lib/arm64-v8a/libmain.so > exported-symbols.txt
+          grep -Eq '[[:space:]]SDL_main$' exported-symbols.txt || {
+            echo "::error::libmain.so does not export SDL_main; this APK would close immediately."
+            cat exported-symbols.txt
+            exit 1
+          }
+
+          sha256sum "$APK"
+          echo "Verified: libmain.so exports SDL_main."
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: SonicPocketRedux-Android-Fixed-debug
+          path: ${{ env.SOURCE_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
