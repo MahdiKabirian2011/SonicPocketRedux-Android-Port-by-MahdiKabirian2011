@@ -54,7 +54,7 @@ Visit the [Releases](../../releases) page and download the latest Android APK.
 The game requires a compatible Sonic Pocket Adventure cartridge image.
 
 1. Obtain your own legally acquired copy of the game.
-2. Make sure the cartridge image is compatible with the original Sonic Pocket Redux project.
+2. Make sure the cartridge image is compatible with the original Sonic Pocket Redux project. (WARNING: You have to rename your ROM to "Sonic The Hedgehog - Pocket Adventure (World) (En,Ja).ngc")
 3. Open the Android application.
 4. Use the application's **Import ROM** option to select your cartridge image.
 5. Wait for the import process to finish.
@@ -67,7 +67,7 @@ The game requires a compatible Sonic Pocket Adventure cartridge image.
 
 The original Redux project validates the supported World cartridge using its expected size and CRC-32.
 
-**Important:** Do not rename or modify the cartridge image unless necessary. Use the original compatible file.
+**Important:** Do not rename or modify the cartridge image unless necessary. Use the original compatible file. ("Sonic The Hedgehog - Pocket Adventure (World) (En,Ja).ngc")
 
 ### ROM Storage
 
