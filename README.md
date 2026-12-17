@@ -70,6 +70,12 @@ The app runs the game on a small Neo Geo Pocket Color runtime (CPU, video chip, 
 
 ## How to play
 
+1. Download 'Sonic.Pocket.Redux.Android.by.MahdiKabirian.zip' from thr [Releases](../../releases).
+2. Extract the zip file and install 'app-debug.apk'.
+3. Bring your legally copy of 'Sonic The Hedgehog Pocket Adventure (World)' ROM.
+4. Open the app, for first time, app wants you ROM address, give it to app. (ATTENTION: It's Recommended to rename your ROM to 'Sonic The Hedgehog - Pocket Adventure (World) (En,Ja).ngc'.)
+5. Enjoy!
+   
 ### Touch controls
 
 | Control | Action |
