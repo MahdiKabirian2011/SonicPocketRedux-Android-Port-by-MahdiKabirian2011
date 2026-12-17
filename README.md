@@ -1,209 +1,178 @@
-# Sonic Pocket Redux Android Port
+<div align="center">
 
-**An Android port of Sonic Pocket Redux.**
+# Sonic Pocket Redux — Android
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
-[![Language](https://img.shields.io/badge/Language-C++-00599C?logo=cplusplus&logoColor=white)](https://isocpp.org/)
-[![Graphics](https://img.shields.io/badge/SDL-Powered-blue)](https://www.libsdl.org/)
-[![Build](https://img.shields.io/badge/Build-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/features/actions)
+**An unofficial Android port of *Sonic the Hedgehog: Pocket Adventure* (Neo Geo Pocket Color) with widescreen, high refresh rates, touch controls and gamepad support.**
+
+![Platform](https://img.shields.io/badge/platform-Android%205.0%2B-3DDC84?logo=android&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Engine](https://img.shields.io/badge/runtime-SDL3%20%2F%20C%2B%2B20-orange)
+![ROM](https://img.shields.io/badge/ROM-not%20included-red)
+
+![Main menu](docs/images/menu.jpg)
+
+</div>
 
 ---
 
 ## About
 
-Sonic Pocket Redux Android Port is an unofficial Android adaptation of **Sonic Pocket Adventure Recompilation Redux**.
+*Sonic the Hedgehog: Pocket Adventure* is a 1999 platformer for SNK's Neo Geo Pocket Color, made under licence from SEGA. **Sonic Pocket Redux** is an enhanced build of a native recompilation of that game. This repository brings it to Android as a normal app: you install the APK, point it at your own copy of the game, and play.
 
-The project brings the Sonic Pocket Redux experience to Android devices using C++ and SDL.
-
-It is based on the work of the original Sonic Pocket recompilation and the subsequent Redux project.
-
-### Project Links
-
-- **Android Port:** [Sonic Pocket Redux Android Port](https://github.com/MahdiKabirian2011/SonicPocketRedux-Android-Port-by-MahdiKabirian2011)
-- **Original Sonic Pocket Redux:** [pastamania/sonicpocketredux](https://github.com/pastamania/sonicpocketredux)
-- **Original Recompilation:** [GLITCHKISS/Sonic-Pocket](https://github.com/GLITCHKISS/Sonic-Pocket)
-
----
+The app runs the game on a small Neo Geo Pocket Color runtime (CPU, video chip, sound chips, timers, save flash and BIOS) written in C++ and drawn with SDL3. **It contains no game data.** You supply your own legally obtained cartridge image.
 
 ## Features
 
-- Android-compatible application.
-- C++-based implementation.
-- SDL-powered rendering and application framework.
-- ROM import support.
-- Android APK distribution.
-- Automated APK builds using GitHub Actions.
-- Based on Sonic Pocket Redux.
+**Game enhancements (from Sonic Pocket Redux)**
 
----
+- **Widescreen**: 16:9, 16:10 or the original 160×152 picture. In levels, the view shows the level itself beyond the original screen's edges.
+- **High refresh rates**: 60, 90 or 120 Hz presentation with sub-pixel placement of the level and sprites, so scrolling stays smooth.
+- **Drop Dash**: optional, as in *Sonic Mania*: jump, press jump again in the air and keep it held. Off by default.
+- Persistent save data, as on the real cartridge.
+- Accurate audio (T6W28 sound chip and Z80 sound CPU).
+
+**Android port**
+
+- **ROM import with validation**: pick the cartridge (`.ngc`, or a `.zip` that holds it) with Android's file picker. The app checks its size and CRC-32 and keeps a private copy. No storage permission is requested.
+- **App menu**: START GAME, SETTINGS and a controls editor.
+- **On-screen controls drawn by code**: D-pad, A, B and OPTION, in a simple translucent style. No image files, so they stay sharp at any size.
+- **Controls editor**: move and resize every control, then Apply to save or Restore to go back to the defaults.
+- **Gamepad support**: Xbox, PlayStation, Switch Pro and other controllers that Android recognises, also when connected before the app starts. Menus can be used with the gamepad too.
+- Landscape layout, Android Back key support, and a fixed signing key so updates install over each other.
+- ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64`.
+
+## Requirements
+
+- Android 5.0 (API 21) or newer; a 64-bit phone or tablet is recommended.
+- Your own copy of the game:
+
+  | | |
+  |---|---|
+  | Game | *Sonic The Hedgehog - Pocket Adventure* (World) (En,Ja) |
+  | File name (usually) | `Sonic The Hedgehog - Pocket Adventure (World) (En,Ja).ngc` |
+  | Size | 2,097,152 bytes |
+  | CRC-32 | `8bd22145` |
+  | MD5 | `6123e8a783b146bdcdc6a9fa95abb0bd` |
+  | SHA-1 | `5a881d8124d902b4a98d76362ad62566a86f0aba` |
+
+  Other releases and modified ROMs are rejected. The file may be a `.zip` that contains the cartridge under any name.
+
+> **This project does not provide, link to or support obtaining ROM files.** Please dump your own cartridge.
 
 ## Installation
 
-### 1. Download the APK
+1. Download `SonicPocketRedux-v1.0.0.apk` from the [Releases](../../releases) page.
+2. Open it on your device. Android will ask you to allow installation from your browser or file manager ("Install unknown apps").
+3. Start **Sonic Pocket Redux**. On first launch tap **Import ROM** and choose your cartridge file. After it has been verified it is kept inside the app, and later launches go straight to the menu.
+4. Tap **START GAME**.
 
-Visit the [Releases](../../releases) page and download the latest Android APK.
+If you installed an earlier build that was signed with a different key, Android will refuse to install over it: uninstall the old app once and install this one. From now on, updates install over each other, and your saves are kept.
 
-### 2. Install the application
+The APK is a *debug* build signed with a fixed, public key (see [Security notes](#security-notes)). Verify the download against the `SHA256SUMS.txt` that comes with each release.
 
-1. Open the downloaded APK on your Android device.
-2. Follow Android's installation instructions.
-3. Launch Sonic Pocket Redux Android Port.
+## How to play
 
-### 3. Import your game ROM
+### Touch controls
 
-The game requires a compatible Sonic Pocket Adventure cartridge image.
+| Control | Action |
+|---|---|
+| D-pad | Move, look up, duck, roll |
+| **A** | Action button A (jump), as on the Neo Geo Pocket Color |
+| **B** | Action button B |
+| **OPTION** | The console's Option button (pause) |
 
-1. Obtain your own legally acquired copy of the game.
-2. Make sure the cartridge image is compatible with the original Sonic Pocket Redux project. (WARNING: You have to rename your ROM to "Sonic The Hedgehog - Pocket Adventure (World) (En,Ja).ngc")
-3. Open the Android application.
-4. Use the application's **Import ROM** option to select your cartridge image.
-5. Wait for the import process to finish.
-6. Launch the game.
+The controls are most visible while you touch them and fade to a faint hint when idle. They fade out completely while a gamepad is connected.
 
-### Supported ROM formats
+### Gamepad
 
-- `.ngc` — Neo Geo Pocket Color cartridge image.
-- `.zip` — ZIP archive containing a compatible cartridge image.
+| Action | Gamepad |
+|---|---|
+| Move | D-pad or left stick |
+| A | South button (A / Cross) |
+| B | East button (B / Circle) |
+| OPTION | Start |
+| Open the app menu | Back / Select |
 
-The original Redux project validates the supported World cartridge using its expected size and CRC-32.
+In the app menu: **D-pad** moves, **A** selects, **B** goes back, **Start** starts the game. In the controls editor: **left/right** choose a control, **up/down** resize it, the **left stick** moves it, **A** applies, **X** restores the defaults and **B** cancels.
 
-**Important:** Do not rename or modify the cartridge image unless necessary. Use the original compatible file. ("Sonic The Hedgehog - Pocket Adventure (World) (En,Ja).ngc")
+### The app menu
 
-### ROM Storage
+Press the Android **Back** key (or the gamepad's Back button) during a game to open the menu.
 
-After importing a ROM, the Android application stores the selected game file in its application-specific private storage.
+- **START GAME** continues where you were. Pressing Back again on the first page quits the app.
+- **Settings → Edit Controls** opens the editor: drag a control to move it, tap it to select it, use **+** / **−** to change its size (hold to repeat), **APPLY** to save, **RESTORE** for the default layout. Leaving with Back discards unsaved changes.
 
-The ROM does not need to be manually copied into the APK or source-code directory.
+### Widescreen, refresh rate and Drop Dash
 
-Android may restrict access to the application's private storage through ordinary file managers.
+There are no hotkeys on a phone, so these options live in the game's own **Game Option** screen: *title menu → Go To Room → Game Option*. They sit under Difficulty, Time Out and Player:
 
-**Recommended method:** Always use the in-app ROM import functionality instead of manually creating storage folders.
+- **Drop Dash**: on or off
+- **Frame Rate**: 60, 90 or 120 Hz
+- **Aspect**: 16:9, 16:10 or Original
 
----
+Left/Right (or A) change a row, and the change applies at once and is remembered.
 
-## Save Data
+### Saves
 
-The game supports persistent save data through its underlying runtime.
+Save data (`flash_save.bin`) and settings (`settings.txt`) are kept in the app's private storage. They are removed when you uninstall the app. The imported cartridge is stored there too.
 
-Save data is managed by the application.
+## Building from source
 
-The exact Android save-data location depends on the Android port's storage implementation.
+The simplest way is GitHub Actions; nothing needs to be installed locally.
 
-Avoid deleting application data or uninstalling the application if you want to preserve your progress.
+1. Fork or clone this repository.
+2. Open the **Actions** tab, choose **Build Sonic Pocket Redux Android**, and press **Run workflow**.
+3. When it finishes, download the APK from the run's *Artifacts*.
 
----
+To publish a release, push a tag that starts with `v`:
 
-## Building from Source
-
-The project includes its source archive:
-
-`SonicPocketRedux-Android-Fixed-Source.zip`
-
-### Requirements
-
-The Android build environment may require:
-
-- Android SDK
-- Android NDK
-- C++ toolchain
-- SDL development libraries
-- CMake
-- Java Development Kit
-- Gradle
-
-Use the project's supplied build configuration and GitHub Actions workflow.
-
-### Build with GitHub Actions
-
-1. Open the repository's **Actions** tab.
-2. Select the Android APK build workflow.
-3. Run the workflow if manual execution is enabled.
-4. Wait for the build to complete successfully.
-5. Open the completed workflow run.
-6. Download the generated APK from its Artifacts section.
-
-The exact build configuration is maintained in:
-
-`.github/workflows/`
-
----
-
-## Project Structure
-
-```text
-SonicPocketRedux-Android-Port/
-│
-├── .github/
-│   └── workflows/
-│       └── Android build workflow
-│
-├── SonicPocketRedux-Android-Fixed-Source.zip
-│
-└── README.md
+```sh
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
----
+The workflow then builds the APK and attaches it, with a checksum file, to a new GitHub Release (using [`.github/RELEASE_NOTES.md`](.github/RELEASE_NOTES.md) as its text).
 
-## Credits & Acknowledgements
+**Local build** (Android SDK 36, NDK `28.2.13676358`, CMake 3.31.6, JDK 17 and Gradle 8.11.1 installed):
 
-This Android port is made possible by the original developers, contributors, and technologies behind Sonic Pocket Adventure and Sonic Pocket Redux.
+```sh
+git clone --depth 1 --branch release-3.4.8 https://github.com/libsdl-org/SDL.git android/SDL
+gradle -p android assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-### Original Game
+## Repository layout
 
-- **SNK** — Original developer of Sonic the Hedgehog: Pocket Adventure.
-- **SEGA** — Publisher and owner of the Sonic the Hedgehog franchise.
-- **Sonic Team** — Supervised the original game's production.
-- **Yuji Naka** — Original game's supervisor and producer.
+| Path | Contents |
+|---|---|
+| `android/` | The Android project (Gradle, Java activity, manifest, menu pictures, icons) |
+| `src/apps/sonic_pocket.cpp` | The player: SDL3 front end, app menu, input |
+| `src/apps/touch_art.h` | The on-screen controls, drawn by code |
+| `src/ngpc/`, `src/cpu/`, `src/recomp_rt/` | The Neo Geo Pocket Color machine and the runtime |
+| `config/rom.json` | The cartridge release that is accepted (size and hashes) |
+| `docs/` | Technical notes; [`docs/README-recomp.md`](docs/README-recomp.md) is the README of the underlying recompilation |
+| `NOTICE.txt` | Licences of the third-party code |
 
-### Sonic Pocket Recompilation Projects
+## Known issues
 
-- **[GlitchKiss](https://github.com/GLITCHKISS)** — Creator of the original Sonic Pocket recompilation.
-- **[pastamania](https://github.com/pastamania)** — Developer of Sonic Pocket Adventure Recompilation Redux, building upon GlitchKiss's work.
+- In the final level, Eggman disappears before reaching the right edge in widescreen mode (inherited from Sonic Pocket Redux).
+- This is a first release. It has not been tested on every device. Please report what you find, with your device model and Android version, in [Issues](../../issues).
+- The release is a debug-signed APK, so Google Play Protect may show a warning.
+- The picture is always presented in landscape.
 
-### Android Port
+## Troubleshooting
 
-- **Mahdi Kabirian** — Developer and maintainer of Sonic Pocket Redux Android Port.
+**"This is not the right cartridge."** Only the World (En,Ja) release with the CRC-32 above is accepted. Check the file with a hash tool. A `.zip` is fine if it holds exactly that file.
 
-### Technologies
+**The app does not install ("App not installed").** An older build signed with a different key is on the device. Uninstall it and try again.
 
-- **[C++](https://isocpp.org/)** — Core programming language.
-- **[SDL](https://www.libsdl.org/)** — Cross-platform multimedia development library.
-- **[GitHub Actions](https://github.com/features/actions)** — Automated build and CI workflow.
+**My gamepad is not recognised.** Connect it, then reopen the app. Make sure Android itself sees the controller (it should move the cursor in a game that supports controllers). Controllers that Android does not treat as gamepads are ignored.
 
-Special thanks to everyone who contributed to the original projects and open-source technologies that made this Android adaptation possible.
+**The controls are in the wrong place or too big.** Settings → Edit Controls → **RESTORE**, then **APPLY**.
 
----
+## Credits
 
-## Disclaimer
+This port stands on the work of many people. Thank you to:
 
-Sonic Pocket Redux Android Port is an unofficial, fan-made project.
-
-It is not affiliated with, endorsed by, or sponsored by SEGA, SNK, Sonic Team, or the original Sonic Pocket Redux developers.
-
-Sonic the Hedgehog, Sonic Pocket Adventure, related characters, trademarks, artwork, and game assets belong to their respective copyright and trademark owners.
-
-This repository does not intend to distribute copyrighted commercial game ROMs.
-
-Users are responsible for obtaining and using game files in accordance with applicable laws and the rights of their respective owners.
-
----
-
-## License
-
-The licensing terms of the original Sonic Pocket Redux project and all included third-party components must be respected.
-
-No independent license is granted to copyrighted Sonic or SNK game assets.
-
-A separate license for this Android port should only be added after verifying the redistribution rights of all included source components.
-
----
-
-## Repository
-
-**Sonic Pocket Redux Android Port**
-
-Developed and maintained by **Mahdi Kabirian**.
-
-[View Source Code](https://github.com/MahdiKabirian2011/SonicPocketRedux-Android-Port-by-MahdiKabirian2011) · [Download Releases](../../releases)
-
-**Bringing Sonic Pocket Redux to Android!**
+- **SEGA** and **Sonic Team**, creators of *Sonic the Hedgehog* and its characters. *Sonic the Hedgehog: Pocket Adventure* and all related names, artwork and music are theirs.
+- **SNK**, makers of the **Neo Geo Pocket Color**, the console
