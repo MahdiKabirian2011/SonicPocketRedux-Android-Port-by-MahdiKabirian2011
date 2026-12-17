@@ -1,4 +1,4 @@
-name: Build Sonic Pocket Redux for Android
+name: Build Sonic Pocket Redux Android v1.0.0
 
 on:
   workflow_dispatch:
@@ -20,13 +20,16 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v7
 
-      - name: Check source archive
+      - name: Find source archive
         shell: bash
         run: |
-          test -s SonicPocketRedux-Android-Fixed-Source.zip || {
-            echo "::error::Upload SonicPocketRedux-Android-Fixed-Source.zip to the repository root."
+          ZIP="$(find . -maxdepth 1 -type f -iname 'SonicPocketRedux*.zip' | sort | tail -n 1)"
+          test -n "$ZIP" && test -s "$ZIP" || {
+            echo "::error::Upload the source zip (SonicPocketRedux-....zip) to the repository root."
             exit 1
           }
+          echo "Using $ZIP"
+          echo "SOURCE_ZIP=$GITHUB_WORKSPACE/${ZIP#./}" >> "$GITHUB_ENV"
 
       - name: Set up Java 17
         uses: actions/setup-java@v6
@@ -63,7 +66,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p work
-          unzip -q SonicPocketRedux-Android-Fixed-Source.zip -d work
+          unzip -q "$SOURCE_ZIP" -d work
           SOURCE_DIR="$(find work -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           test -n "$SOURCE_DIR" || {
             echo "::error::Could not find source folder."
@@ -71,24 +74,51 @@ jobs:
           }
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/$SOURCE_DIR" >> "$GITHUB_ENV"
 
-      - name: Verify SDL Android entry point is fixed
+      - name: Verify menu, drawn controls, gamepad and version
         shell: bash
         run: |
           CPP_FILE="$SOURCE_DIR/src/apps/sonic_pocket.cpp"
-          grep -Fq '#include <SDL3/SDL_main.h>' "$CPP_FILE" || {
-            echo "::error::SDL_main.h is missing; refusing to build an APK with no SDL Android entry point."
+          ART_FILE="$SOURCE_DIR/src/apps/touch_art.h"
+          GRADLE_FILE="$SOURCE_DIR/android/app/build.gradle"
+          MANIFEST="$SOURCE_DIR/android/app/src/main/AndroidManifest.xml"
+          test -s "$ART_FILE" || { echo "::error::touch_art.h is missing."; exit 1; }
+          grep -Fq '#include "touch_art.h"' "$CPP_FILE"
+          grep -Fq '#include <SDL3/SDL_main.h>' "$CPP_FILE"
+          grep -Fq 'load_android_cartridge(rom, rom_path, stored)' "$CPP_FILE"
+          grep -Fq 'auto show_app_menu = [&]() -> bool' "$CPP_FILE"
+          grep -Fq 'auto pause_to_menu' "$CPP_FILE"
+          grep -Fq 'SDL_GAMEPAD_BUTTON_BACK' "$CPP_FILE"
+          grep -Fq 'SDL_GetGamepads' "$CPP_FILE"
+          grep -Fq 'SDL_HINT_ANDROID_TRAP_BACK_BUTTON' "$CPP_FILE"
+          grep -Fq 'SDL_SCANCODE_AC_BACK' "$CPP_FILE"
+          grep -Fq 'touch-dpad-x=' "$CPP_FILE"
+          grep -Fq 'touch-option-size=' "$CPP_FILE"
+          if grep -Eq 'option_touch_armed|touch_menu_b_pulse_frames|load_touch_png\(renderer, "touch/' "$CPP_FILE"; then
+            echo "::error::Old Option+B shortcut or PNG touch buttons are still present."
             exit 1
-          }
-          grep -Fq 'int main(int argc, char **argv)' "$CPP_FILE" || {
-            echo "::error::Expected native main function was not found."
-            exit 1
-          }
-          echo "SDL Android entry-point source check passed."
+          fi
+          grep -Fq "versionCode 100" "$GRADLE_FILE"
+          grep -Fq "versionName '1.0.0'" "$GRADLE_FILE"
+          test -s "$SOURCE_DIR/android/app/debug.keystore" || { echo "::error::debug.keystore is missing."; exit 1; }
+          grep -Fq 'android:screenOrientation="landscape"' "$MANIFEST"
+          for asset in menu.png settings_bg.png start_game.png settings.png edit_controls.png apply.png restore.png plus.png minus.png credit.png; do
+            test -s "$SOURCE_DIR/android/app/src/main/assets/ui/$asset" || {
+              echo "::error::Missing menu image: $asset"
+              exit 1
+            }
+          done
+          for dpi in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            test -s "$SOURCE_DIR/android/app/src/main/res/mipmap-$dpi/ic_launcher.png"
+          done
+          test -s "$SOURCE_DIR/android/app/src/main/res/drawable/ic_launcher_foreground.png"
+          test -s "$SOURCE_DIR/android/app/src/main/res/drawable/ic_launcher_background.png"
+          echo "Menu, drawn controls, gamepad, icon and v1.0.0 checks passed."
 
       - name: Fetch SDL 3.4.8
         shell: bash
         run: |
           cd "$SOURCE_DIR"
+          rm -rf android/SDL
           git clone --depth 1 --branch release-3.4.8 \
             https://github.com/libsdl-org/SDL.git android/SDL
 
@@ -106,34 +136,32 @@ jobs:
             echo "::error::APK was not created."
             exit 1
           }
-
           unzip -Z1 "$APK" | grep -q '^lib/arm64-v8a/libmain.so$' || {
             echo "::error::APK is missing the arm64-v8a native library."
             exit 1
           }
-
+          unzip -Z1 "$APK" | grep -q '^assets/ui/menu.png$' || {
+            echo "::error::APK is missing the menu artwork."
+            exit 1
+          }
           mkdir -p verify-apk
           unzip -oq "$APK" 'lib/arm64-v8a/libmain.so' -d verify-apk
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           LLVM_NM="$(find "$SDK_ROOT/ndk/28.2.13676358" -type f -name llvm-nm -print -quit)"
-          test -n "$LLVM_NM" || {
-            echo "::error::NDK llvm-nm was not found."
-            exit 1
-          }
+          test -n "$LLVM_NM"
           "$LLVM_NM" -D --defined-only verify-apk/lib/arm64-v8a/libmain.so > exported-symbols.txt
           grep -Eq '[[:space:]]SDL_main$' exported-symbols.txt || {
-            echo "::error::libmain.so does not export SDL_main; this APK would close immediately."
+            echo "::error::libmain.so does not export SDL_main."
             cat exported-symbols.txt
             exit 1
           }
-
           sha256sum "$APK"
-          echo "Verified: libmain.so exports SDL_main."
+          echo "APK verification passed."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: SonicPocketRedux-Android-Fixed-debug
+          name: SonicPocketRedux-Android-v1.0.0-debug
           path: ${{ env.SOURCE_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
