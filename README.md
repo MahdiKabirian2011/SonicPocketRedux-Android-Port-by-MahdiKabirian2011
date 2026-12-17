@@ -125,7 +125,6 @@ Save data (`flash_save.bin`) and settings (`settings.txt`) are kept in the app's
 | `src/apps/touch_art.h` | The on-screen controls, drawn by code |
 | `src/ngpc/`, `src/cpu/`, `src/recomp_rt/` | The Neo Geo Pocket Color machine and the runtime |
 | `config/rom.json` | The cartridge release that is accepted (size and hashes) |
-| `docs/` | Technical notes; [`docs/README-recomp.md`](docs/README-recomp.md) is the README of the underlying recompilation |
 | `NOTICE.txt` | Licences of the third-party code |
 
 ## Known issues
