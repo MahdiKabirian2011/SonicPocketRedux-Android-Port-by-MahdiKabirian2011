@@ -173,14 +173,8 @@ This port stands on the work of many people. Thank you to:
 
 The look of the on-screen controls was inspired by the touch controls of *Sonic 3 A.I.R.*; no artwork or code from it is used.
 
-### How this was made
-
-The underlying recompilation was developed with substantial AI assistance, as its original authors state, and so was this Android port. Because of that, a few rough edges are to be expected, and corrections are welcome.
-
 ## Legal
 
 This is an **unofficial, non-commercial fan project**. It is not affiliated with, sponsored by or endorsed by SEGA, Sonic Team or SNK. *Sonic the Hedgehog*, *Neo Geo Pocket Color* and all related names, characters, logos and artwork are trademarks or copyrights of their respective owners.
 
 This repository and the APK contain **no ROM data, BIOS, or other part of the game**. The cartridge is supplied by the user and is only read, verified and played on their own device. Do not use this software with ROMs you do not own. The title artwork in the menu and the app icon are shown for identification only; if a rights holder objects, they will be removed.
-
-Third-party code keeps its own licences; see [`NOTICE.txt`](NOTICE.txt). The software is provided **"as is"**, without warranty of any kind.
