@@ -13,8 +13,6 @@
 Based on **Sonic Pocket Redux** by [pastamania](https://github.com/pastamania/sonicpocketredux) and the original recompilation by [GLITCHKISS](https://github.com/GLITCHKISS/Sonic-Pocket)  
 Game by **SEGA / Sonic Team** · Console by **SNK**
 
-![Main menu](docs/images/menu.jpg)
-
 </div>
 
 ---
