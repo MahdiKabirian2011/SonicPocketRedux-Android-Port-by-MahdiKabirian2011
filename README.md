@@ -70,10 +70,6 @@ The app runs the game on a small Neo Geo Pocket Color runtime (CPU, video chip, 
 3. Start **Sonic Pocket Redux**. On first launch tap **Import ROM** and choose your cartridge file. After it has been verified it is kept inside the app, and later launches go straight to the menu.
 4. Tap **START GAME**.
 
-If you installed an earlier build that was signed with a different key, Android will refuse to install over it: uninstall the old app once and install this one. From now on, updates install over each other, and your saves are kept.
-
-The APK is a *debug* build signed with a fixed, public key (see [Security notes](#security-notes)). Verify the download against the `SHA256SUMS.txt` that comes with each release.
-
 ## How to play
 
 ### Touch controls
@@ -119,31 +115,6 @@ Left/Right (or A) change a row, and the change applies at once and is remembered
 ### Saves
 
 Save data (`flash_save.bin`) and settings (`settings.txt`) are kept in the app's private storage. They are removed when you uninstall the app. The imported cartridge is stored there too.
-
-## Building from source
-
-The simplest way is GitHub Actions; nothing needs to be installed locally.
-
-1. Fork or clone this repository.
-2. Open the **Actions** tab, choose **Build Sonic Pocket Redux Android**, and press **Run workflow**.
-3. When it finishes, download the APK from the run's *Artifacts*.
-
-To publish a release, push a tag that starts with `v`:
-
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The workflow then builds the APK and attaches it, with a checksum file, to a new GitHub Release (using [`.github/RELEASE_NOTES.md`](.github/RELEASE_NOTES.md) as its text).
-
-**Local build** (Android SDK 36, NDK `28.2.13676358`, CMake 3.31.6, JDK 17 and Gradle 8.11.1 installed):
-
-```sh
-git clone --depth 1 --branch release-3.4.8 https://github.com/libsdl-org/SDL.git android/SDL
-gradle -p android assembleDebug
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
-```
 
 ## Repository layout
 
