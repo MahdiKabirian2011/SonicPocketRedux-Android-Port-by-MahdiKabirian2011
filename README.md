@@ -63,7 +63,7 @@ The app runs the game on a small Neo Geo Pocket Color runtime (CPU, video chip, 
 
 ## Installation
 
-1. Download `SonicPocketRedux-v1.0.0.apk` from the [Releases](../../releases) page.
+1. Download `Sonic.Pocket.Redux.Android.by.MahdiKabirian.zip` from the [Releases](../../releases) page.
 2. Open it on your device. Android will ask you to allow installation from your browser or file manager ("Install unknown apps").
 3. Start **Sonic Pocket Redux**. On first launch tap **Import ROM** and choose your cartridge file. After it has been verified it is kept inside the app, and later launches go straight to the menu.
 4. Tap **START GAME**.
