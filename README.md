@@ -213,7 +213,3 @@ This is an **unofficial, non-commercial fan project**. It is not affiliated with
 This repository and the APK contain **no ROM data, BIOS, or other part of the game**. The cartridge is supplied by the user and is only read, verified and played on their own device. Do not use this software with ROMs you do not own. The title artwork in the menu and the app icon are shown for identification only; if a rights holder objects, they will be removed.
 
 Third-party code keeps its own licences; see [`NOTICE.txt`](NOTICE.txt). The software is provided **"as is"**, without warranty of any kind.
-
-### Security notes
-
-Release APKs are signed with the debug key stored in `android/app/debug.keystore` (password `android`). That key is public, so it proves nothing about who built an APK: download only from this repository's Releases and check the checksums.
