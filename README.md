@@ -9,6 +9,10 @@
 ![Engine](https://img.shields.io/badge/runtime-SDL3%20%2F%20C%2B%2B20-orange)
 ![ROM](https://img.shields.io/badge/ROM-not%20included-red)
 
+**Android port by [Mahdi Kabirian](https://github.com/MahdiKabirian2011)**  
+Based on **Sonic Pocket Redux** by [pastamania](https://github.com/pastamania/sonicpocketredux) and the original recompilation by [GLITCHKISS](https://github.com/GLITCHKISS/Sonic-Pocket)  
+Game by **SEGA / Sonic Team** · Console by **SNK**
+
 ![Main menu](docs/images/menu.jpg)
 
 </div>
@@ -174,5 +178,42 @@ gradle -p android assembleDebug
 
 This port stands on the work of many people. Thank you to:
 
+### Android port
+
+- **[Mahdi Kabirian](https://github.com/MahdiKabirian2011)**, creator of this Android port: the Android app, the on-screen controls and their editor, the app menu, gamepad support, ROM import flow and packaging.
+
+### Sonic Pocket Redux and the original recompilation
+
+- **[pastamania](https://github.com/pastamania/sonicpocketredux)**, author of **Sonic Pocket Redux**: 16:9 / 16:10 widescreen, 60/90/120 Hz and the Drop Dash. This port is built on it.
+- **[GLITCHKISS](https://github.com/GLITCHKISS/Sonic-Pocket)**, author of the original static recompilation and runtime that Redux is built on.
+- **ValleyBell**, for the *Sonic Pocket Adventure* disassembly and tools that the routine tables are derived from.
+
+### The game and the console
+
 - **SEGA** and **Sonic Team**, creators of *Sonic the Hedgehog* and its characters. *Sonic the Hedgehog: Pocket Adventure* and all related names, artwork and music are theirs.
-- **SNK**, makers of the **Neo Geo Pocket Color**, the console
+- **SNK**, makers of the **Neo Geo Pocket Color**, the console the game was made for and the publisher of the cartridge.
+
+### Open-source components
+
+- The **MAME** team, for the TLCS-900/H CPU, K2GE video and T6W28 sound emulation this runtime is adapted from (BSD-3-Clause), including Wilbert Pol and Felipe Sanches.
+- **Nicolas Allemand** ([superzazu/z80](https://github.com/superzazu/z80), MIT), for the Z80 core.
+- **SDL** ([libsdl.org](https://libsdl.org)), whose SDL3 library provides the window, input, audio and Android glue.
+- The **BizHawk** and **Mednafen** projects, whose Neo Geo Pocket cores served as the reference the machine was checked against.
+
+The look of the on-screen controls was inspired by the touch controls of *Sonic 3 A.I.R.*; no artwork or code from it is used.
+
+### How this was made
+
+The underlying recompilation was developed with substantial AI assistance, as its original authors state, and so was this Android port. Because of that, a few rough edges are to be expected, and corrections are welcome.
+
+## Legal
+
+This is an **unofficial, non-commercial fan project**. It is not affiliated with, sponsored by or endorsed by SEGA, Sonic Team or SNK. *Sonic the Hedgehog*, *Neo Geo Pocket Color* and all related names, characters, logos and artwork are trademarks or copyrights of their respective owners.
+
+This repository and the APK contain **no ROM data, BIOS, or other part of the game**. The cartridge is supplied by the user and is only read, verified and played on their own device. Do not use this software with ROMs you do not own. The title artwork in the menu and the app icon are shown for identification only; if a rights holder objects, they will be removed.
+
+Third-party code keeps its own licences; see [`NOTICE.txt`](NOTICE.txt). The software is provided **"as is"**, without warranty of any kind.
+
+### Security notes
+
+Release APKs are signed with the debug key stored in `android/app/debug.keystore` (password `android`). That key is public, so it proves nothing about who built an APK: download only from this repository's Releases and check the checksums.
