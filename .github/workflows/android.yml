@@ -1,4 +1,4 @@
-name: Build Sonic Pocket Redux Android v1.0.0
+name: Build Sonic Pocket Redux Android v1.2.0
 
 on:
   workflow_dispatch:
@@ -74,7 +74,7 @@ jobs:
           }
           echo "SOURCE_DIR=$GITHUB_WORKSPACE/$SOURCE_DIR" >> "$GITHUB_ENV"
 
-      - name: Verify menu, drawn controls, gamepad and version
+      - name: Verify controls, landscape, performance and version
         shell: bash
         run: |
           CPP_FILE="$SOURCE_DIR/src/apps/sonic_pocket.cpp"
@@ -93,26 +93,39 @@ jobs:
           grep -Fq 'SDL_SCANCODE_AC_BACK' "$CPP_FILE"
           grep -Fq 'touch-dpad-x=' "$CPP_FILE"
           grep -Fq 'touch-option-size=' "$CPP_FILE"
+          grep -Fq 'SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight")' "$CPP_FILE"
+          grep -Fq -- '-O2' "$SOURCE_DIR/CMakeLists.txt"
+          grep -Fq 'm_pool_scratch' "$SOURCE_DIR/src/ngpc/k2ge_interp.h"
           if grep -Eq 'option_touch_armed|touch_menu_b_pulse_frames|load_touch_png\(renderer, "touch/' "$CPP_FILE"; then
             echo "::error::Old Option+B shortcut or PNG touch buttons are still present."
             exit 1
           fi
-          grep -Fq "versionCode 100" "$GRADLE_FILE"
-          grep -Fq "versionName '1.0.0'" "$GRADLE_FILE"
+          grep -Fq "versionCode 120" "$GRADLE_FILE"
+          grep -Fq "versionName '1.2.0'" "$GRADLE_FILE"
           test -s "$SOURCE_DIR/android/app/debug.keystore" || { echo "::error::debug.keystore is missing."; exit 1; }
           grep -Fq 'android:screenOrientation="landscape"' "$MANIFEST"
-          for asset in menu.png settings_bg.png start_game.png settings.png edit_controls.png apply.png restore.png plus.png minus.png credit.png; do
+          for asset in logo.png splash.png settings_bg.png start_game.png settings.png edit_controls.png apply.png restore.png plus.png minus.png; do
             test -s "$SOURCE_DIR/android/app/src/main/assets/ui/$asset" || {
               echo "::error::Missing menu image: $asset"
               exit 1
             }
           done
+          ASSETS="$SOURCE_DIR/android/app/src/main/assets"
+          test -s "$ASSETS/audio/menu_music.mp3" || { echo "::error::Menu music is missing."; exit 1; }
+          FRAMES="$(find "$ASSETS/ui/menu" -name '*.png' -size +0 | wc -l)"
+          test "$FRAMES" -eq 4 || { echo "::error::Expected 4 menu pictures, found $FRAMES."; exit 1; }
+          grep -Fq 'android_public_save_directory' "$CPP_FILE"
+          grep -Fq 'find_ngc' "$CPP_FILE"
+          grep -Fq 'set_wide_full_reach' "$CPP_FILE"
+          grep -Fq 'view.samples' "$CPP_FILE"
+          grep -Fq 'decode_save' "$CPP_FILE"
+          grep -Fq 'setMenuMusic' "$SOURCE_DIR/android/app/src/main/java/com/sonicpocketredux/android/SonicPocketActivity.java"
           for dpi in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             test -s "$SOURCE_DIR/android/app/src/main/res/mipmap-$dpi/ic_launcher.png"
           done
           test -s "$SOURCE_DIR/android/app/src/main/res/drawable/ic_launcher_foreground.png"
           test -s "$SOURCE_DIR/android/app/src/main/res/drawable/ic_launcher_background.png"
-          echo "Menu, drawn controls, gamepad, icon and v1.0.0 checks passed."
+          echo "Menu, drawn controls, gamepad, landscape lock, native optimization, icon and v1.2.0 checks passed."
 
       - name: Fetch SDL 3.4.8
         shell: bash
@@ -140,10 +153,13 @@ jobs:
             echo "::error::APK is missing the arm64-v8a native library."
             exit 1
           }
-          unzip -Z1 "$APK" | grep -q '^assets/ui/menu.png$' || {
-            echo "::error::APK is missing the menu artwork."
-            exit 1
-          }
+          for asset in ui/menu/1.png ui/menu/2.png ui/menu/3.png ui/menu/4.png ui/logo.png ui/splash.png audio/menu_music.mp3; do
+            unzip -Z1 "$APK" > apk-files.txt
+            grep -qx "assets/$asset" apk-files.txt || {
+              echo "::error::APK is missing $asset."
+              exit 1
+            }
+          done
           mkdir -p verify-apk
           unzip -oq "$APK" 'lib/arm64-v8a/libmain.so' -d verify-apk
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -155,13 +171,19 @@ jobs:
             cat exported-symbols.txt
             exit 1
           }
+          APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs "$APK" > certs.txt
+          grep -qi '0cb3d67f237fc746e51ccacb5b51f73cfe3a903cab8ff7518a80b910c62a6c83' certs.txt || {
+            echo "::error::APK is not signed with the project's key."
+            exit 1
+          }
           sha256sum "$APK"
           echo "APK verification passed."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: SonicPocketRedux-Android-v1.0.0-debug
+          name: SonicPocketRedux-Android-v1.2.0-debug
           path: ${{ env.SOURCE_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
