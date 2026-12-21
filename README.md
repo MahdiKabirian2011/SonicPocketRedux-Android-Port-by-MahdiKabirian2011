@@ -9,7 +9,8 @@
 ![Engine](https://img.shields.io/badge/runtime-SDL3%20%2F%20C%2B%2B20-orange)
 ![ROM](https://img.shields.io/badge/ROM-not%20included-red)
 
-**Android port by [Mahdi Kabirian](https://github.com/MahdiKabirian2011)**  
+**Android port by [Mahdi Kabirian](https://github.com/MahdiKabirian2011)** 
+(https://gamejolt.com/games/sonic-pocket-redux-android/1131913)
 Based on **Sonic Pocket Redux** by [pastamania](https://github.com/pastamania/sonicpocketredux) and the original recompilation by [GLITCHKISS](https://github.com/GLITCHKISS/Sonic-Pocket)  
 Game by **SEGA / Sonic Team** · Console by **SNK**
 
@@ -133,10 +134,8 @@ Save data (`flash_save.bin`) and settings (`settings.txt`) are kept in the app's
 
 ## Known issues
 
-- In the final level, Eggman disappears before reaching the right edge in widescreen mode (inherited from Sonic Pocket Redux).
-- This is a first release. It has not been tested on every device. Please report what you find, with your device model and Android version, in [Issues](../../issues).
+- Please report what you find, with your device model and Android version, in [Issues](../../issues).
 - The release is a debug-signed APK, so Google Play Protect may show a warning.
-- The picture is always presented in landscape.
 
 ## Troubleshooting
 
