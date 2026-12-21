@@ -119,7 +119,6 @@ Left/Right (or A) change a row, and the change applies at once and is remembered
 
 ### Saves
 
-Save data (`flash_save.bin`) and settings (`settings.txt`) are kept in the app's private storage. They are removed when you uninstall the app. The imported cartridge is stored there too.
 
 ## Repository layout
 
